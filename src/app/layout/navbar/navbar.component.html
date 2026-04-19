@@ -1,0 +1,94 @@
+<nav
+  class="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+  [class.bg-surface-950]="isScrolled"
+  [class.border-b]="isScrolled"
+  [class.border-surface-800]="isScrolled"
+  [class.shadow-card]="isScrolled">
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6">
+    <div class="flex items-center justify-between h-16">
+
+      <!-- Logo -->
+      <a routerLink="/" class="flex items-center gap-2.5 group" (click)="closeMobile()">
+        <div class="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center
+                    shadow-glow group-hover:shadow-glow-lg transition-shadow">
+          <span class="font-display text-sm font-medium text-white">S</span>
+        </div>
+        <span class="font-display text-base font-medium text-slate-100">
+          Student<span class="text-primary-400">Hub</span>
+        </span>
+        <!-- Live indicator -->
+        <span class="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 font-display">
+          <span class="glow-dot"></span>
+          v1.0
+        </span>
+      </a>
+
+      <!-- Desktop nav links -->
+      <div class="hidden md:flex items-center gap-1">
+        <a
+          *ngFor="let link of links"
+          [routerLink]="link.path"
+          routerLinkActive="text-primary-400 bg-primary-500/10"
+          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+          class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-slate-400
+                 hover:text-slate-200 hover:bg-surface-800 transition-all duration-200 font-body">
+          <span class="text-base leading-none">{{ link.icon }}</span>
+          {{ link.label }}
+        </a>
+      </div>
+
+      <!-- Right: CTA + hamburger -->
+      <div class="flex items-center gap-2">
+        <a
+          routerLink="/students/new"
+          class="hidden sm:flex btn-primary text-xs px-3 py-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          Add Student
+        </a>
+
+        <!-- Mobile hamburger -->
+        <button
+          class="md:hidden btn-icon text-slate-400 hover:text-slate-200"
+          (click)="toggleMobile()"
+          [attr.aria-expanded]="mobileOpen"
+          aria-label="Toggle menu">
+          <svg class="w-5 h-5 transition-transform duration-200" [class.rotate-90]="mobileOpen"
+               fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path *ngIf="!mobileOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 6h16M4 12h16M4 18h16"/>
+            <path *ngIf="mobileOpen" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile dropdown -->
+  <div
+    *ngIf="mobileOpen"
+    class="md:hidden border-t border-surface-800 bg-surface-950/95 backdrop-blur-sm animate-slide-up">
+    <div class="px-4 py-3 space-y-1">
+      <a
+        *ngFor="let link of links"
+        [routerLink]="link.path"
+        routerLinkActive="text-primary-400 bg-primary-500/10"
+        [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+        class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-300
+               hover:text-white hover:bg-surface-800 transition-all duration-200"
+        (click)="closeMobile()">
+        <span class="text-lg">{{ link.icon }}</span>
+        {{ link.label }}
+      </a>
+      <div class="pt-2 border-t border-surface-800">
+        <a routerLink="/students/new" class="btn-primary w-full justify-center text-sm"
+           (click)="closeMobile()">
+          + Add Student
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>

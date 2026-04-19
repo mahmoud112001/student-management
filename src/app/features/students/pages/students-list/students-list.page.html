@@ -1,0 +1,183 @@
+<!-- Loading overlay spinner -->
+<div *ngIf="loading$ | async" class="fixed inset-0 z-50 bg-surface-950/60 backdrop-blur-sm flex items-center justify-center">
+  <app-spinner [size]="56" label="Processing…"></app-spinner>
+</div>
+
+<!-- Delete confirmation modal -->
+<div *ngIf="confirmDeleteId"
+     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-surface-950/70 backdrop-blur-sm animate-fade-in"
+     (click)="cancelDelete()">
+  <div class="card p-6 max-w-sm w-full space-y-4" (click)="$event.stopPropagation()">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        </svg>
+      </div>
+      <div>
+        <h3 class="font-display text-base font-medium text-slate-100">Delete Student</h3>
+        <p class="text-xs text-slate-500 mt-0.5">This action cannot be undone.</p>
+      </div>
+    </div>
+    <p class="text-sm text-slate-400">
+      Are you sure you want to remove
+      <strong *ngIf="students$ | async as students" class="text-slate-200">
+        {{ getStudentName(confirmDeleteId!, students) }}
+      </strong>
+      from the system?
+    </p>
+    <div class="flex gap-3 justify-end pt-1">
+      <button (click)="cancelDelete()" class="btn-secondary">Cancel</button>
+      <button (click)="confirmDelete()" class="btn btn-danger bg-red-600/30 hover:bg-red-600/50">
+        Yes, Delete
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Page Content -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+  <!-- Page Header -->
+  <div class="section-header flex-col sm:flex-row gap-4 items-start sm:items-center">
+    <div>
+      <p class="text-xs text-primary-400 font-display uppercase tracking-widest mb-1">Management</p>
+      <h1 class="page-title">Students</h1>
+    </div>
+    <a routerLink="/students/new" class="btn-primary self-start sm:self-auto">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      </svg>
+      Add Student
+    </a>
+  </div>
+
+  <!-- Filters bar -->
+  <div class="card p-4 mb-6 flex flex-col sm:flex-row gap-3">
+    <!-- Search -->
+    <div class="relative flex-1">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"
+           fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+      </svg>
+      <input
+        type="text"
+        [formControl]="searchCtrl"
+        class="input pl-10"
+        placeholder="Search by name or email…"
+        autocomplete="off">
+    </div>
+
+    <!-- Department filter -->
+    <select [formControl]="deptCtrl" class="input sm:w-56">
+      <option value="">All Departments</option>
+      <option *ngFor="let d of departments" [value]="d">{{ d }}</option>
+    </select>
+
+    <!-- Clear + view toggle -->
+    <div class="flex gap-2 shrink-0">
+      <button *ngIf="hasFilters" (click)="clearFilters()" class="btn-secondary text-xs px-3">
+        Clear
+      </button>
+      <button (click)="toggleView()" class="btn-secondary px-3" [title]="viewMode === 'grid' ? 'Switch to table' : 'Switch to grid'">
+        <svg *ngIf="viewMode === 'grid'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M3 10h18M3 14h18M10 4v16M14 4v16"/>
+        </svg>
+        <svg *ngIf="viewMode === 'table'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Results with async pipe -->
+  <ng-container *ngIf="filtered$ | async as students">
+
+    <!-- Count label -->
+    <p class="text-xs text-slate-500 font-display mb-4">
+      <span class="text-primary-400 font-medium">{{ students.length }}</span>
+      student{{ students.length !== 1 ? 's' : '' }} found
+    </p>
+
+    <!-- Empty state -->
+    <app-empty-state
+      *ngIf="students.length === 0"
+      icon="🔍"
+      title="No students found"
+      [description]="hasFilters ? 'Try adjusting your search or filters.' : 'Get started by adding your first student.'"
+      [actionLabel]="hasFilters ? 'Clear Filters' : 'Add Student'"
+      (action)="hasFilters ? clearFilters() : null">
+    </app-empty-state>
+
+    <!-- ── GRID VIEW ── -->
+    <div
+      *ngIf="viewMode === 'grid' && students.length > 0"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <app-student-card
+        *ngFor="let student of students; trackBy: trackById"
+        [student]="student"
+        (deleteRequested)="requestDelete($event)">
+      </app-student-card>
+    </div>
+
+    <!-- ── TABLE VIEW ── -->
+    <div *ngIf="viewMode === 'table' && students.length > 0" class="table-wrapper animate-fade-in">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Department</th>
+            <th>Year</th>
+            <th>GPA</th>
+            <th>Status</th>
+            <th>Enrolled</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of students; trackBy: trackById" class="cursor-pointer"
+              [routerLink]="['/students', s.id]">
+            <td>
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-display font-medium shrink-0"
+                     [style]="'background-color:' + avatarBg(s.firstName, s.lastName)">
+                  {{ s.avatar }}
+                </div>
+                <div>
+                  <p class="font-medium text-slate-200 text-sm">{{ s.firstName }} {{ s.lastName }}</p>
+                  <p class="text-slate-500 text-xs">{{ s.email }}</p>
+                </div>
+              </div>
+            </td>
+            <td class="text-slate-400 text-xs max-w-[160px] truncate">{{ s.department }}</td>
+            <td class="text-slate-400 text-xs">{{ s.year }}</td>
+            <td><span class="font-display font-medium" [ngClass]="gpaColor(s.gpa)">{{ s.gpa | number:'1.2-2' }}</span></td>
+            <td><span class="badge text-xs" [ngClass]="statusClass(s.status)">{{ s.status }}</span></td>
+            <td class="text-slate-400 text-xs">{{ s.enrollmentDate | date:'MMM yyyy' }}</td>
+            <td class="text-right" (click)="$event.stopPropagation()">
+              <div class="flex items-center justify-end gap-1">
+                <a [routerLink]="['/students', s.id, 'edit']" class="btn-icon text-slate-400 hover:text-primary-400" title="Edit">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                  </svg>
+                </a>
+                <button (click)="requestDelete(s.id)" class="btn-icon text-slate-400 hover:text-red-400" title="Delete">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </ng-container>
+</div>

@@ -1,0 +1,48 @@
+<div class="max-w-2xl mx-auto px-4 sm:px-6 py-8">
+
+  <!-- Header -->
+  <div class="mb-8 animate-fade-in">
+    <p class="text-xs text-primary-400 font-display uppercase tracking-widest mb-1">
+      {{ isNew ? 'New Record' : 'Edit Record' }}
+    </p>
+    <h1 class="page-title">{{ isNew ? 'Add Student' : 'Edit Student' }}</h1>
+    <p class="text-slate-500 text-sm mt-1">
+      {{ isNew ? 'Fill in the details to register a new student.' : 'Update the student information below.' }}
+    </p>
+  </div>
+
+  <!-- Loading spinner when fetching existing student -->
+  <app-spinner *ngIf="(loading$ | async) && !isNew" label="Loading student…"></app-spinner>
+
+  <!-- New student: form with no student data -->
+  <div *ngIf="isNew" class="animate-slide-up">
+    <app-student-form
+      [loading]="(loading$ | async) ?? false"
+      (formSubmit)="onSubmit($event)"
+      (formCancel)="onCancel()">
+    </app-student-form>
+  </div>
+
+  <!-- Edit: wait for student data then pre-fill form -->
+  <ng-container *ngIf="!isNew && (student$ | async) as student">
+    <div class="animate-slide-up">
+      <app-student-form
+        [student]="student"
+        [loading]="(loading$ | async) ?? false"
+        (formSubmit)="onSubmit($event)"
+        (formCancel)="onCancel()">
+      </app-student-form>
+    </div>
+  </ng-container>
+
+  <!-- Not found when editing -->
+  <app-empty-state
+    *ngIf="!isNew && !(loading$ | async) && !(student$ | async)"
+    icon="😕"
+    title="Student Not Found"
+    description="Cannot edit a student that doesn't exist."
+    actionLabel="Back to List"
+    (action)="onCancel()">
+  </app-empty-state>
+
+</div>

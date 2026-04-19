@@ -1,0 +1,151 @@
+<div class="max-w-4xl mx-auto px-4 sm:px-6 py-8">
+
+  <!-- Loading -->
+  <app-spinner *ngIf="loading$ | async" [size]="48"></app-spinner>
+
+  <!-- Student not found -->
+  <ng-container *ngIf="student$ | async as student; else notFound">
+
+    <!-- Back breadcrumb -->
+    <div class="flex items-center gap-2 text-sm text-slate-500 mb-6 animate-fade-in">
+      <button (click)="goBack()" class="flex items-center gap-1.5 hover:text-primary-400 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Students
+      </button>
+      <span class="text-surface-700">/</span>
+      <span class="text-slate-300 font-display">{{ student.firstName }} {{ student.lastName }}</span>
+    </div>
+
+    <!-- Hero card -->
+    <div class="card p-6 sm:p-8 mb-6 animate-slide-up">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+
+        <!-- Large avatar -->
+        <div
+          class="w-24 h-24 rounded-2xl flex items-center justify-center text-white
+                 font-display text-3xl font-medium shadow-glow shrink-0"
+          [style]="'background-color:' + avatarBg(student.firstName, student.lastName)">
+          {{ student.avatar }}
+        </div>
+
+        <!-- Name + badges -->
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-3 mb-2">
+            <h1 class="font-display text-2xl font-medium text-slate-100">
+              {{ student.firstName }} {{ student.lastName }}
+            </h1>
+            <span class="badge text-xs" [ngClass]="statusClass(student.status)">
+              {{ student.status }}
+            </span>
+          </div>
+          <p class="text-slate-400 text-sm mb-1">{{ student.email }}</p>
+          <p *ngIf="student.phone" class="text-slate-500 text-xs font-display">{{ student.phone }}</p>
+          <p class="text-primary-400 text-xs font-display mt-2">{{ student.department }}</p>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex gap-2 sm:flex-col shrink-0">
+          <a [routerLink]="['/students', student.id, 'edit']" class="btn-primary text-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+            </svg>
+            Edit
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+
+      <!-- GPA card with visual bar -->
+      <div class="card p-6 space-y-4 animate-slide-up animate-delay-100">
+        <p class="label">GPA Score</p>
+        <div class="flex items-end gap-3">
+          <span class="font-display text-4xl font-medium"
+                [class.text-emerald-400]="student.gpa >= 3.7"
+                [class.text-yellow-400]="student.gpa >= 3.0 && student.gpa < 3.7"
+                [class.text-orange-400]="student.gpa < 3.0">
+            {{ student.gpa | number:'1.2-2' }}
+          </span>
+          <span class="text-slate-600 text-sm mb-1">/ 4.00</span>
+        </div>
+        <!-- GPA progress bar -->
+        <div class="h-1.5 bg-surface-700 rounded-full overflow-hidden">
+          <div
+            class="h-full rounded-full transition-all duration-700"
+            [style.width.%]="gpaPercent(student.gpa)"
+            [style.background-color]="gpaColor(student.gpa)">
+          </div>
+        </div>
+        <p class="text-xs text-slate-500">{{ gpaPercent(student.gpa) }}% of max GPA</p>
+      </div>
+
+      <!-- Academic Details -->
+      <div class="card p-6 space-y-4 animate-slide-up animate-delay-200">
+        <p class="label">Academic Info</p>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-slate-500">Year</span>
+            <span class="text-slate-200 font-display">{{ student.year }}</span>
+          </div>
+          <div class="divider my-0"></div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-slate-500">Enrolled</span>
+            <span class="text-slate-200 font-display">{{ student.enrollmentDate | date:'MMM d, yyyy' }}</span>
+          </div>
+          <div class="divider my-0"></div>
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-slate-500">Student ID</span>
+            <span class="text-primary-400 font-display text-xs">{{ student.id }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Department card -->
+      <div class="card p-6 space-y-4 animate-slide-up animate-delay-300">
+        <p class="label">Department</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-primary-500/15 border border-primary-500/25 flex items-center justify-center text-primary-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+          </div>
+          <p class="text-slate-200 font-medium text-sm leading-snug">{{ student.department }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skills section -->
+    <div *ngIf="student.skills?.length" class="card p-6 animate-slide-up animate-delay-400">
+      <p class="label mb-4">Skills & Technologies</p>
+      <div class="flex flex-wrap gap-2">
+        <span
+          *ngFor="let skill of student.skills"
+          class="px-3 py-1.5 rounded-xl bg-primary-500/10 text-primary-300
+                 border border-primary-500/20 text-sm font-display
+                 hover:bg-primary-500/20 transition-colors">
+          {{ skill }}
+        </span>
+      </div>
+    </div>
+
+  </ng-container>
+
+  <!-- Not Found -->
+  <ng-template #notFound>
+    <app-empty-state
+      *ngIf="!(loading$ | async)"
+      icon="😕"
+      title="Student Not Found"
+      description="This student record doesn't exist or may have been removed."
+      actionLabel="Back to Students"
+      (action)="goBack()">
+    </app-empty-state>
+  </ng-template>
+
+</div>

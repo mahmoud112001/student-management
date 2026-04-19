@@ -1,0 +1,182 @@
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+  <!-- Hero heading -->
+  <div class="mb-10 animate-fade-in">
+    <div class="flex items-center gap-2 mb-3">
+      <span class="glow-dot"></span>
+      <span class="text-xs text-primary-400 font-display uppercase tracking-widest">Live Dashboard</span>
+    </div>
+    <h1 class="font-display text-3xl sm:text-4xl font-medium text-slate-100 mb-2">
+      Welcome back, <span class="gradient-text">Mahmoud</span>
+    </h1>
+    <p class="text-slate-500 text-sm">Student Management System · ITI MEARN Track '26</p>
+  </div>
+
+  <!-- Stats overview -->
+  <ng-container *ngIf="stats$ | async as stats">
+
+    <!-- 4 stat cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+
+      <!-- Total -->
+      <div class="stat-card animate-slide-up">
+        <div class="flex items-center justify-between">
+          <span class="label">Total Students</span>
+          <div class="w-8 h-8 rounded-lg bg-primary-500/15 border border-primary-500/25
+                      flex items-center justify-center text-primary-400 text-base">◈</div>
+        </div>
+        <p class="font-display text-3xl font-medium text-slate-100">{{ stats.total }}</p>
+        <p class="text-xs text-slate-600">All enrolled records</p>
+      </div>
+
+      <!-- Active -->
+      <div class="stat-card animate-slide-up animate-delay-100">
+        <div class="flex items-center justify-between">
+          <span class="label">Active</span>
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/25
+                      flex items-center justify-center text-emerald-400 text-base">◉</div>
+        </div>
+        <p class="font-display text-3xl font-medium text-emerald-400">{{ stats.active }}</p>
+        <p class="text-xs text-slate-600">Currently enrolled</p>
+      </div>
+
+      <!-- Graduated -->
+      <div class="stat-card animate-slide-up animate-delay-200">
+        <div class="flex items-center justify-between">
+          <span class="label">Graduated</span>
+          <div class="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/25
+                      flex items-center justify-center text-blue-400 text-base">◇</div>
+        </div>
+        <p class="font-display text-3xl font-medium text-blue-400">{{ stats.graduated }}</p>
+        <p class="text-xs text-slate-600">Completed program</p>
+      </div>
+
+      <!-- Avg GPA -->
+      <div class="stat-card animate-slide-up animate-delay-300">
+        <div class="flex items-center justify-between">
+          <span class="label">Avg GPA</span>
+          <div class="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/25
+                      flex items-center justify-center text-amber-400 text-base">★</div>
+        </div>
+        <p class="font-display text-3xl font-medium text-amber-400">{{ stats.avgGpa | number:'1.2-2' }}</p>
+        <p class="text-xs text-slate-600">System average</p>
+      </div>
+    </div>
+
+    <!-- Bottom two panels: Departments + Recent Students -->
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+      <!-- Department breakdown (3 cols) -->
+      <div class="lg:col-span-3 card p-6 animate-slide-up animate-delay-200">
+        <div class="section-header mb-5">
+          <h2 class="font-display text-sm font-medium text-slate-200">Department Breakdown</h2>
+          <a routerLink="/students" class="text-xs text-primary-400 hover:text-primary-300 transition-colors">
+            View all →
+          </a>
+        </div>
+
+        <div class="space-y-4">
+          <div *ngFor="let d of topDepts(stats.departments)" class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400 truncate max-w-[200px]">{{ d.name }}</span>
+              <span class="font-display text-slate-300 ml-2 shrink-0">{{ d.count }} · {{ d.pct }}%</span>
+            </div>
+            <!-- Progress bar -->
+            <div class="h-1.5 bg-surface-700 rounded-full overflow-hidden">
+              <div
+                class="h-full bg-gradient-to-r from-primary-600 to-teal-400 rounded-full transition-all duration-700"
+                [style.width.%]="d.pct">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent active students (2 cols) -->
+      <div class="lg:col-span-2 card p-6 animate-slide-up animate-delay-300">
+        <div class="section-header mb-5">
+          <h2 class="font-display text-sm font-medium text-slate-200">Recent Active</h2>
+          <a routerLink="/students" class="text-xs text-primary-400 hover:text-primary-300 transition-colors">
+            All →
+          </a>
+        </div>
+
+        <div class="space-y-3" *ngIf="recent$ | async as recent">
+          <ng-container *ngIf="recent.length > 0; else noRecent">
+            <div
+              *ngFor="let s of recent"
+              [routerLink]="['/students', s.id]"
+              class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-surface-700/40
+                     transition-colors cursor-pointer group">
+              <div
+                class="w-9 h-9 rounded-xl flex items-center justify-center text-white
+                       font-display text-sm font-medium shrink-0"
+                [style]="'background-color:' + avatarBg(s.firstName, s.lastName)">
+                {{ s.avatar }}
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm text-slate-200 font-medium truncate group-hover:text-primary-300 transition-colors">
+                  {{ s.firstName }} {{ s.lastName }}
+                </p>
+                <p class="text-xs text-slate-500 truncate">{{ s.department }}</p>
+              </div>
+              <span class="font-display text-sm shrink-0" [ngClass]="gpaColor(s.gpa)">
+                {{ s.gpa | number:'1.1-1' }}
+              </span>
+            </div>
+          </ng-container>
+          <ng-template #noRecent>
+            <p class="text-sm text-slate-500 text-center py-6">No active students yet.</p>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+
+  <!-- Quick actions -->
+  <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <a routerLink="/students/new"
+       class="card p-5 flex items-center gap-4 card-hover cursor-pointer group animate-slide-up">
+      <div class="w-10 h-10 rounded-xl bg-primary-500/15 border border-primary-500/25
+                  flex items-center justify-center text-primary-400 group-hover:bg-primary-500/25 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+        </svg>
+      </div>
+      <div>
+        <p class="text-sm font-medium text-slate-200">Add Student</p>
+        <p class="text-xs text-slate-500 mt-0.5">Register a new student</p>
+      </div>
+    </a>
+    <a routerLink="/students"
+       class="card p-5 flex items-center gap-4 card-hover cursor-pointer group animate-slide-up animate-delay-100">
+      <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/25
+                  flex items-center justify-center text-blue-400 group-hover:bg-blue-500/25 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/>
+        </svg>
+      </div>
+      <div>
+        <p class="text-sm font-medium text-slate-200">Browse Students</p>
+        <p class="text-xs text-slate-500 mt-0.5">Search & filter records</p>
+      </div>
+    </a>
+    <a routerLink="/portfolio"
+       class="card p-5 flex items-center gap-4 card-hover cursor-pointer group animate-slide-up animate-delay-200">
+      <div class="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/25
+                  flex items-center justify-center text-purple-400 group-hover:bg-purple-500/25 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <p class="text-sm font-medium text-slate-200">Portfolio</p>
+        <p class="text-xs text-slate-500 mt-0.5">View all live projects</p>
+      </div>
+    </a>
+  </div>
+
+</div>
